@@ -11,26 +11,26 @@ async function apiFetch(url, options = {}) {
     if (!options.headers) {
         options.headers = {};
     }
-    
+
     // Inject token if available
     const token = localStorage.getItem('splitwise_access_token');
     if (token) {
         options.headers['Authorization'] = `Bearer ${token}`;
     }
-    
+
     // Request with credentials (cookies) to support HttpOnly refresh token
     options.credentials = 'include';
-    
+
     try {
         const response = await fetch(url, options);
-        
+
         // Intercept Authorization header for refreshed tokens
         const authHeader = response.headers.get('Authorization') || response.headers.get('authorization');
         if (authHeader && authHeader.startsWith('Bearer ')) {
             const newToken = authHeader.substring(7);
             localStorage.setItem('splitwise_access_token', newToken);
         }
-        
+
         if (response.status === 401) {
             // If it's not the initial self-check, redirect to login
             if (url !== '/api/auth/me' && url !== '/api/auth/login' && url !== '/api/auth/register') {
@@ -41,7 +41,7 @@ async function apiFetch(url, options = {}) {
                 showAlert('Session expired. Please log in again.', 'danger');
             }
         }
-        
+
         return response;
     } catch (error) {
         console.error('API Fetch Error:', error);
@@ -52,7 +52,7 @@ async function apiFetch(url, options = {}) {
 
 // Format Currency Utility
 function formatCurrency(amount) {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'INR' }).format(amount);
 }
 
 // Format Date Utility
@@ -66,19 +66,19 @@ function showAlert(message, type = 'success') {
     const container = document.getElementById('alerts-container');
     const alert = document.createElement('div');
     alert.className = `alert alert-${type}`;
-    
+
     let iconName = 'check-circle';
     if (type === 'danger') iconName = 'alert-circle';
     if (type === 'warning') iconName = 'help-circle';
-    
+
     alert.innerHTML = `
         <i data-lucide="${iconName}" style="width: 18px; height: 18px;"></i>
         <span>${message}</span>
     `;
-    
+
     container.appendChild(alert);
     lucide.createIcons();
-    
+
     // Auto-dismiss alert after 4 seconds
     setTimeout(() => {
         alert.style.opacity = '0';
@@ -119,7 +119,7 @@ function showView(viewId) {
             }
         }
     });
-    
+
     // Refresh Icons on view change
     lucide.createIcons();
 }
@@ -165,7 +165,7 @@ document.getElementById('form-login').addEventListener('submit', async (e) => {
     e.preventDefault();
     const usernameInput = document.getElementById('login-username');
     const passwordInput = document.getElementById('login-password');
-    
+
     try {
         const response = await apiFetch('/api/auth/login', {
             method: 'POST',
@@ -175,7 +175,7 @@ document.getElementById('form-login').addEventListener('submit', async (e) => {
                 password: passwordInput.value
             })
         });
-        
+
         const data = await response.json();
         if (response.ok) {
             state.user = data.userData;
@@ -197,7 +197,7 @@ document.getElementById('form-register').addEventListener('submit', async (e) =>
     e.preventDefault();
     const usernameInput = document.getElementById('register-username');
     const passwordInput = document.getElementById('register-password');
-    
+
     try {
         const response = await apiFetch('/api/auth/register', {
             method: 'POST',
@@ -207,7 +207,7 @@ document.getElementById('form-register').addEventListener('submit', async (e) =>
                 password: passwordInput.value
             })
         });
-        
+
         const data = await response.json();
         if (response.ok) {
             state.user = data.userData;
@@ -269,16 +269,16 @@ async function loadDashboard() {
     showView('view-dashboard');
     const emptyState = document.getElementById('dashboard-empty-state');
     const gridContainer = document.getElementById('trips-grid-container');
-    
+
     // Set customized greeting
     document.getElementById('dashboard-welcome').textContent = `Hello, ${state.user.username}!`;
-    
+
     try {
         const response = await apiFetch('/api/trips');
         if (response.ok) {
             const data = await response.json();
             state.trips = data.trips || [];
-            
+
             if (state.trips.length === 0) {
                 emptyState.classList.remove('hidden');
                 gridContainer.classList.add('hidden');
@@ -297,16 +297,16 @@ async function loadDashboard() {
 function renderTripsGrid(trips) {
     const gridContainer = document.getElementById('trips-grid-container');
     gridContainer.innerHTML = '';
-    
+
     trips.forEach(trip => {
         const card = document.createElement('div');
         card.className = 'card card-hover trip-card';
         card.addEventListener('click', () => openTripDetails(trip._id));
-        
+
         const count = trip.users.length;
         const desc = trip.description || 'No description provided.';
         const owner = trip.ownerId ? trip.ownerId.username : 'Unknown';
-        
+
         card.innerHTML = `
             <div class="trip-name">${escapeHTML(trip.name)}</div>
             <div class="trip-description">${escapeHTML(desc)}</div>
@@ -318,10 +318,10 @@ function renderTripsGrid(trips) {
                 <div>Created by <strong>${escapeHTML(owner)}</strong></div>
             </div>
         `;
-        
+
         gridContainer.appendChild(card);
     });
-    
+
     lucide.createIcons();
 }
 
@@ -334,7 +334,7 @@ document.getElementById('form-create-trip').addEventListener('submit', async (e)
     e.preventDefault();
     const nameInput = document.getElementById('create-trip-name');
     const descInput = document.getElementById('create-trip-desc');
-    
+
     try {
         const response = await apiFetch('/api/trips', {
             method: 'POST',
@@ -344,7 +344,7 @@ document.getElementById('form-create-trip').addEventListener('submit', async (e)
                 description: descInput.value.trim()
             })
         });
-        
+
         const data = await response.json();
         if (response.ok) {
             closeModal('modal-create-trip');
@@ -363,7 +363,7 @@ document.getElementById('form-create-trip').addEventListener('submit', async (e)
 /* Trip Detail View Controller */
 async function openTripDetails(tripId) {
     showView('view-trip-details');
-    
+
     try {
         // Fetch Trip Details
         const tripResponse = await apiFetch(`/api/trips/${tripId}`);
@@ -372,13 +372,13 @@ async function openTripDetails(tripId) {
             loadDashboard();
             return;
         }
-        
+
         const tripData = await tripResponse.json();
         state.activeTrip = tripData.trip;
-        
+
         // Fetch Transactions
         await fetchTransactions(tripId);
-        
+
         // Render Workspace
         renderTripWorkspace();
     } catch (err) {
@@ -403,11 +403,11 @@ function renderTripWorkspace() {
     const trip = state.activeTrip;
     const transactions = state.transactions;
     const isOwner = trip.ownerId && trip.ownerId.username === state.user.username;
-    
+
     // Header
     document.getElementById('trip-details-name').textContent = trip.name;
     document.getElementById('trip-details-description').textContent = trip.description || 'No description provided.';
-    
+
     // Owner actions (Delete Trip)
     const ownerActions = document.getElementById('trip-owner-actions');
     if (isOwner) {
@@ -419,12 +419,12 @@ function renderTripWorkspace() {
     } else {
         ownerActions.innerHTML = '';
     }
-    
+
     // Members Badge
     document.getElementById('trip-members-badge').innerHTML = `
         <i data-lucide="users" style="width: 16px;"></i> ${trip.users.length} member${trip.users.length !== 1 ? 's' : ''}
     `;
-    
+
     // Add Member Option (Visible only to owner)
     const addMemberSec = document.getElementById('add-member-section');
     if (isOwner) {
@@ -432,16 +432,16 @@ function renderTripWorkspace() {
     } else {
         addMemberSec.classList.add('hidden');
     }
-    
+
     // Render Members List
     const membersList = document.getElementById('trip-members-list');
     membersList.innerHTML = '';
-    
+
     trip.users.forEach(member => {
         const isMemberOwner = trip.ownerId && trip.ownerId._id === member._id;
         const item = document.createElement('div');
         item.className = 'member-item';
-        
+
         let deleteBtn = '';
         // If current user is owner, they can remove other members (but not themselves)
         if (isOwner && !isMemberOwner) {
@@ -451,7 +451,7 @@ function renderTripWorkspace() {
                 </button>
             `;
         }
-        
+
         item.innerHTML = `
             <div class="member-name">
                 <i data-lucide="user" style="width: 16px; height: 16px; color: var(--text-muted);"></i>
@@ -460,20 +460,20 @@ function renderTripWorkspace() {
             </div>
             ${deleteBtn}
         `;
-        
+
         membersList.appendChild(item);
     });
-    
+
     // Calculate & Render Spending Summaries
     const totals = calculateUserSpendings(trip.users, transactions);
     document.getElementById('trip-total-spent').textContent = formatCurrency(totals.totalSpent);
-    
+
     const spendingList = document.getElementById('trip-user-spending-list');
     spendingList.innerHTML = '';
-    
+
     trip.users.forEach(member => {
         const userSpent = totals.userSpent[member.username] || 0;
-        
+
         const item = document.createElement('div');
         item.className = 'spending-stat';
         item.innerHTML = `
@@ -482,24 +482,24 @@ function renderTripWorkspace() {
         `;
         spendingList.appendChild(item);
     });
-    
+
     // Render Ledger Ledger
     const ledgerEmpty = document.getElementById('ledger-empty-state');
     const ledgerList = document.getElementById('trip-transactions-list');
-    
+
     if (transactions.length === 0) {
         ledgerEmpty.classList.remove('hidden');
         ledgerList.classList.add('hidden');
     } else {
         ledgerEmpty.classList.add('hidden');
         ledgerList.classList.remove('hidden');
-        
+
         ledgerList.innerHTML = '';
         transactions.forEach(t => {
             const payer = t.userId ? t.userId.username : 'Unknown';
             const item = document.createElement('div');
             item.className = 'transaction-item';
-            
+
             let deleteBtn = '';
             // Users can delete only their own logged transactions
             if (t.userId && t.userId.username === state.user.username) {
@@ -509,7 +509,7 @@ function renderTripWorkspace() {
                     </button>
                 `;
             }
-            
+
             item.innerHTML = `
                 <div>
                     <div class="trans-desc">${escapeHTML(t.description || 'Expense')}</div>
@@ -525,7 +525,7 @@ function renderTripWorkspace() {
             ledgerList.appendChild(item);
         });
     }
-    
+
     lucide.createIcons();
 }
 
@@ -535,7 +535,7 @@ function calculateUserSpendings(members, transactions) {
     members.forEach(m => {
         userSpent[m.username] = 0;
     });
-    
+
     let totalSpent = 0;
     transactions.forEach(t => {
         const username = t.userId ? t.userId.username : null;
@@ -544,7 +544,7 @@ function calculateUserSpendings(members, transactions) {
         }
         totalSpent += t.amount;
     });
-    
+
     return {
         totalSpent,
         userSpent
@@ -559,14 +559,14 @@ document.getElementById('form-add-member').addEventListener('submit', async (e) 
     e.preventDefault();
     const usernameInput = document.getElementById('add-member-username');
     const trip = state.activeTrip;
-    
+
     try {
         const response = await apiFetch(`/api/trips/${trip._id}/users`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username: usernameInput.value.trim() })
         });
-        
+
         const data = await response.json();
         if (response.ok) {
             showAlert('Member added successfully!');
@@ -587,12 +587,12 @@ async function removeMember(userId) {
     if (!confirm('Are you sure you want to remove this member from the trip team?')) {
         return;
     }
-    
+
     try {
         const response = await apiFetch(`/api/trips/${trip._id}/users/${userId}`, {
             method: 'DELETE'
         });
-        
+
         const data = await response.json();
         if (response.ok) {
             showAlert('Member removed successfully!');
@@ -614,12 +614,12 @@ async function deleteTrip(tripId) {
     if (!confirm('WARNING: Are you sure you want to delete this trip? This will delete all its expenses and members data permanently! This action cannot be undone.')) {
         return;
     }
-    
+
     try {
         const response = await apiFetch(`/api/trips/${tripId}`, {
             method: 'DELETE'
         });
-        
+
         const data = await response.json();
         if (response.ok) {
             showAlert('Trip deleted successfully.');
@@ -640,7 +640,7 @@ document.getElementById('btn-open-add-expense-modal').addEventListener('click', 
     const dateInput = document.getElementById('expense-date');
     const today = new Date().toISOString().split('T')[0];
     dateInput.value = today;
-    
+
     openModal('modal-add-expense');
 });
 
@@ -651,13 +651,13 @@ document.getElementById('form-add-expense').addEventListener('submit', async (e)
     const descInput = document.getElementById('expense-desc');
     const dateInput = document.getElementById('expense-date');
     const trip = state.activeTrip;
-    
+
     const amount = parseFloat(amountInput.value);
     if (isNaN(amount) || amount <= 0) {
         showAlert('Please enter a valid amount greater than 0.', 'danger');
         return;
     }
-    
+
     try {
         const response = await apiFetch('/api/transacts', {
             method: 'POST',
@@ -669,7 +669,7 @@ document.getElementById('form-add-expense').addEventListener('submit', async (e)
                 tripId: trip._id
             })
         });
-        
+
         const data = await response.json();
         if (response.ok) {
             closeModal('modal-add-expense');
@@ -690,12 +690,12 @@ async function deleteTransaction(transactionId) {
     if (!confirm('Are you sure you want to delete this expense?')) {
         return;
     }
-    
+
     try {
         const response = await apiFetch(`/api/transacts/${transactionId}`, {
             method: 'DELETE'
         });
-        
+
         const data = await response.json();
         if (response.ok) {
             showAlert('Expense deleted successfully.');
@@ -714,16 +714,16 @@ async function deleteTransaction(transactionId) {
 document.getElementById('btn-calculate-splitting').addEventListener('click', () => {
     const trip = state.activeTrip;
     const transactions = state.transactions;
-    
+
     if (!trip || trip.users.length <= 1) {
         showAlert('You need at least 2 members in the trip to calculate splits.', 'warning');
         return;
     }
-    
+
     const settlements = calculateSettlements(trip.users, transactions);
     const container = document.getElementById('settlement-results-container');
     container.innerHTML = '';
-    
+
     if (settlements.length === 0) {
         container.innerHTML = `
             <div class="settled-state">
@@ -734,7 +734,7 @@ document.getElementById('btn-calculate-splitting').addEventListener('click', () 
     } else {
         const list = document.createElement('div');
         list.className = 'settlement-list';
-        
+
         settlements.forEach(s => {
             const item = document.createElement('div');
             item.className = 'settlement-item';
@@ -748,10 +748,10 @@ document.getElementById('btn-calculate-splitting').addEventListener('click', () 
             `;
             list.appendChild(item);
         });
-        
+
         container.appendChild(list);
     }
-    
+
     openModal('modal-settlements');
     lucide.createIcons();
 });
@@ -762,7 +762,7 @@ function calculateSettlements(members, transactions) {
     members.forEach(m => {
         balances[m.username] = 0;
     });
-    
+
     // Sum how much each member spent
     let totalSpent = 0;
     transactions.forEach(t => {
@@ -772,13 +772,13 @@ function calculateSettlements(members, transactions) {
         }
         totalSpent += t.amount;
     });
-    
+
     const k = members.length;
     if (k <= 1) return [];
-    
+
     // Average spent per user
     const share = totalSpent / k;
-    
+
     // Net balance = Spent - Share
     const netBalances = [];
     for (const username in balances) {
@@ -788,31 +788,31 @@ function calculateSettlements(members, transactions) {
             netBalances.push({ username, balance: net });
         }
     }
-    
+
     // Separate into debtors (owes money, balance < 0) and creditors (is owed money, balance > 0)
     const debtors = netBalances
         .filter(x => x.balance < 0)
         .map(x => ({ username: x.username, balance: Math.abs(x.balance) }));
     const creditors = netBalances
         .filter(x => x.balance > 0);
-        
+
     const payments = [];
-    
+
     // Greedy Matcher
     // Sort both groups by magnitude descending to settle largest sums first, minimizing splits
     debtors.sort((a, b) => b.balance - a.balance);
     creditors.sort((a, b) => b.balance - a.balance);
-    
+
     let dIdx = 0;
     let cIdx = 0;
-    
+
     while (dIdx < debtors.length && cIdx < creditors.length) {
         const debtor = debtors[dIdx];
         const creditor = creditors[cIdx];
-        
+
         // Settle minimum of what debtor owes vs what creditor is owed
         const amountToSettle = Math.min(debtor.balance, creditor.balance);
-        
+
         if (amountToSettle > 0.009) {
             payments.push({
                 from: debtor.username,
@@ -820,10 +820,10 @@ function calculateSettlements(members, transactions) {
                 amount: Number(amountToSettle.toFixed(2)) // Round to 2 decimal places
             });
         }
-        
+
         debtor.balance -= amountToSettle;
         creditor.balance -= amountToSettle;
-        
+
         // Move pointers if settled
         if (debtor.balance < 0.009) {
             dIdx++;
@@ -832,7 +832,7 @@ function calculateSettlements(members, transactions) {
             cIdx++;
         }
     }
-    
+
     return payments;
 }
 
@@ -840,7 +840,7 @@ function calculateSettlements(members, transactions) {
 /* Helper Utilities */
 function escapeHTML(str) {
     if (!str) return '';
-    return str.replace(/[&<>'"]/g, 
+    return str.replace(/[&<>'"]/g,
         tag => ({
             '&': '&amp;',
             '<': '&lt;',
