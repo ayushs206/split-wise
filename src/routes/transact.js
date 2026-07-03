@@ -1,6 +1,7 @@
 import { Router } from 'express';
 
 import { Transact } from '../models/Transact.js';
+import { Trip } from '../models/Trip.js';
 import { verifyJWT } from '../middlewares/jwt.js';
 
 const router = Router();
@@ -52,7 +53,8 @@ router.route('/')
                 date: parsedDate,
             });
 
-            res.status(201).json({ message: 'Transaction created successfully', transaction });
+            const populatedTransaction = await Transact.findById(transaction._id).populate('userId', 'username');
+            res.status(201).json({ message: 'Transaction created successfully', transaction: populatedTransaction });
         } catch (error) {
             console.error('Error creating transaction:', error);
             res.status(500).json({ message: 'Internal server error' });
@@ -68,7 +70,7 @@ router.route('/:tripId')
                 return res.status(404).json({ message: 'Trip not found or user is not part of the trip' });
             }
 
-            const transactions = await Transact.find({ tripId }).sort({ date: -1 });
+            const transactions = await Transact.find({ tripId }).populate('userId', 'username').sort({ date: -1 });
 
             res.status(200).json({ transactions });
         } catch (error) {

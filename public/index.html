@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Splitwise - Seamless Expense Splitting</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <!-- Main Navigation Header -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo" id="nav-logo">
+                <div class="logo-icon">S</div>
+                <span>Splitwise</span>
+            </a>
+            <div class="user-menu hidden" id="user-navbar-menu">
+                <div class="user-info">
+                    Logged in as <span class="user-username" id="user-display-name">Username</span>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btn-logout">
+                    <i data-lucide="log-out"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- App Container -->
+    <main>
+        
+        <!-- Alerts/Notifications Container -->
+        <div id="alerts-container"></div>
+
+        <!-- VIEW 1: AUTHENTICATION (Login / Register) -->
+        <section id="view-auth" class="auth-container">
+            <!-- Login Card -->
+            <div id="auth-login-card" class="card">
+                <h2 class="auth-title">Welcome Back</h2>
+                <p class="auth-subtitle">Log in to split bills with friends and family</p>
+                <form id="form-login">
+                    <div class="form-group">
+                        <label for="login-username">USERNAME</label>
+                        <input type="text" id="login-username" class="form-control" placeholder="Enter your username" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">PASSWORD</label>
+                        <input type="password" id="login-password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                        Log In
+                    </button>
+                </form>
+                <p class="auth-switch">
+                    Don't have an account? <a href="#" id="link-to-register">Create one</a>
+                </p>
+            </div>
+
+            <!-- Register Card -->
+            <div id="auth-register-card" class="card hidden">
+                <h2 class="auth-title">Get Started</h2>
+                <p class="auth-subtitle">Create an account to start managing expenses</p>
+                <form id="form-register">
+                    <div class="form-group">
+                        <label for="register-username">USERNAME</label>
+                        <input type="text" id="register-username" class="form-control" placeholder="Choose a username" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">PASSWORD</label>
+                        <input type="password" id="register-password" class="form-control" placeholder="Create a password" required autocomplete="new-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                        Register
+                    </button>
+                </form>
+                <p class="auth-switch">
+                    Already have an account? <a href="#" id="link-to-login">Log in</a>
+                </p>
+            </div>
+        </section>
+
+        <!-- VIEW 2: DASHBOARD -->
+        <section id="view-dashboard" class="hidden">
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <h2 id="dashboard-welcome">Hello, Friend!</h2>
+                    <p>Track your shared expenses, balances, and trips</p>
+                </div>
+                <button class="btn btn-primary" id="btn-open-create-trip-modal">
+                    <i data-lucide="plus"></i> New Trip
+                </button>
+            </div>
+
+            <div class="card mb-24" id="dashboard-empty-state">
+                <div class="text-center" style="padding: 40px 20px;">
+                    <div style="background: var(--primary-light); width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i data-lucide="plane-takeoff" style="color: var(--primary); width: 32px; height: 32px;"></i>
+                    </div>
+                    <h3 class="mb-16">No trips found</h3>
+                    <p class="text-muted mb-24" style="max-width: 400px; margin-left: auto; margin-right: auto;">
+                        Create a trip team or request your friend to add you to their trip using your username.
+                    </p>
+                    <button class="btn btn-primary" id="btn-create-first-trip">
+                        <i data-lucide="plus"></i> Create Your First Trip
+                    </button>
+                </div>
+            </div>
+
+            <div id="trips-grid-container" class="trips-grid hidden">
+                <!-- Trip cards injected by JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 3: TRIP DETAILS / WORKSPACE -->
+        <section id="view-trip-details" class="hidden">
+            <!-- Workspace Navigation -->
+            <div class="workspace-header">
+                <div class="workspace-title-area">
+                    <button class="btn btn-secondary btn-sm mb-16" id="btn-back-to-dashboard" style="align-self: flex-start;">
+                        <i data-lucide="arrow-left"></i> Back to Dashboard
+                    </button>
+                    <h2 id="trip-details-name" style="font-size: 2.2rem; font-weight: 800;">Trip Name</h2>
+                    <p class="text-muted" id="trip-details-description">Trip Description</p>
+                </div>
+                <div class="workspace-actions" id="trip-owner-actions" style="margin-top: 16px;">
+                    <!-- Delete button injected by JS if user is owner -->
+                </div>
+            </div>
+
+            <!-- Workspace Layout -->
+            <div class="grid-1-2">
+                
+                <!-- Left Sidebar: People and Settlements -->
+                <div class="left-sidebar">
+                    
+                    <!-- Members Card -->
+                    <div class="card">
+                        <h3 class="mb-16" style="display: flex; justify-content: space-between; align-items: center;">
+                            <span>Trip Team</span>
+                            <span class="trip-members-count" id="trip-members-badge" style="font-size: 0.9rem;">
+                                <i data-lucide="users" style="width: 16px;"></i> 0
+                            </span>
+                        </h3>
+                        
+                        <div class="members-list mb-16" id="trip-members-list">
+                            <!-- Members injected by JS -->
+                        </div>
+
+                        <div id="add-member-section" class="hidden">
+                            <form id="form-add-member" style="display: flex; gap: 8px;">
+                                <input type="text" id="add-member-username" class="form-control" placeholder="Friend's username" required style="padding: 8px 12px; font-size: 0.85rem;">
+                                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Spending Summary Card -->
+                    <div class="card">
+                        <h3 class="mb-16">Total Spent</h3>
+                        <div class="summary-card mb-16">
+                            <div class="summary-label">Trip Total</div>
+                            <div class="summary-value" id="trip-total-spent">$0.00</div>
+                        </div>
+
+                        <h4 class="mb-12" style="font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.05em;">
+                            Spent per User
+                        </h4>
+                        <div id="trip-user-spending-list">
+                            <!-- User totals injected by JS -->
+                        </div>
+                        
+                        <button class="btn btn-success" id="btn-calculate-splitting" style="width: 100%; margin-top: 16px;">
+                            <i data-lucide="calculator"></i> Calculate Settle Up
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Pane: Transactions Ledger -->
+                <div class="main-ledger">
+                    <div class="card" style="min-height: 400px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3>Expenses Ledger</h3>
+                            <button class="btn btn-primary" id="btn-open-add-expense-modal">
+                                <i data-lucide="plus"></i> Add Expense
+                            </button>
+                        </div>
+
+                        <div id="ledger-empty-state" class="text-center" style="padding: 60px 20px;">
+                            <div style="background: var(--bg-primary); width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; border: 1px solid var(--border);">
+                                <i data-lucide="receipt" style="color: var(--text-muted); width: 24px; height: 24px;"></i>
+                            </div>
+                            <p class="text-muted">No expenses recorded yet.</p>
+                            <p class="text-muted" style="font-size: 0.85rem; margin-top: 4px;">Click "Add Expense" to get started.</p>
+                        </div>
+
+                        <div class="transaction-list hidden" id="trip-transactions-list">
+                            <!-- Transactions list injected by JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL 1: CREATE TRIP -->
+    <div class="modal-overlay" id="modal-create-trip">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Create New Trip</h3>
+                <button class="modal-close" onclick="closeModal('modal-create-trip')">&times;</button>
+            </div>
+            <form id="form-create-trip">
+                <div class="form-group">
+                    <label for="create-trip-name">TRIP NAME</label>
+                    <input type="text" id="create-trip-name" class="form-control" placeholder="e.g. Summer Vacation, Room Rent" required>
+                </div>
+                <div class="form-group">
+                    <label for="create-trip-desc">DESCRIPTION (OPTIONAL)</label>
+                    <input type="text" id="create-trip-desc" class="form-control" placeholder="Short description of this trip">
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-create-trip')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Trip</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ADD EXPENSE -->
+    <div class="modal-overlay" id="modal-add-expense">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Expense</h3>
+                <button class="modal-close" onclick="closeModal('modal-add-expense')">&times;</button>
+            </div>
+            <form id="form-add-expense">
+                <div class="form-group">
+                    <label for="expense-amount">AMOUNT ($)</label>
+                    <input type="number" id="expense-amount" class="form-control" placeholder="0.00" step="0.01" min="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="expense-desc">DESCRIPTION</label>
+                    <input type="text" id="expense-desc" class="form-control" placeholder="e.g. Dinner, Cab, Flight" required>
+                </div>
+                <div class="form-group">
+                    <label for="expense-date">DATE</label>
+                    <input type="date" id="expense-date" class="form-control" required>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-add-expense')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Log Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: SETTLEMENT PLAN -->
+    <div class="modal-overlay" id="modal-settlements">
+        <div class="modal" style="max-width: 520px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Simplifying Debts</h3>
+                <button class="modal-close" onclick="closeModal('modal-settlements')">&times;</button>
+            </div>
+            <div>
+                <p class="text-muted mb-16" style="font-size: 0.9rem;">
+                    Here is the optimized settlement plan computed to resolve all balances with the minimum number of transactions.
+                </p>
+                <div id="settlement-results-container">
+                    <!-- Settled status or payments injected by JS -->
+                </div>
+                <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
+                    <button class="btn btn-primary" onclick="closeModal('modal-settlements')">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Script -->
+    <script src="app.js"></script>
+</body>
+</html>

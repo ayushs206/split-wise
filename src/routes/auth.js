@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import jwt from 'jsonwebtoken';
 
 import { User } from '../models/User.js';
 import { verifyJWT } from '../middlewares/jwt.js';
